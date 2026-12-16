@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DIOM Operations prototype</title>
+<meta name="claude:search" content="Interactive prototype of DIOM Operations, a facilities-management workforce platform. A phone-framed employee app in five languages (Arabic, English, Bengali, Urdu, Filipino) runs next to a mock Odoo management console that shares the same demo state. Walk the full shift: check-in, inspections, scheduled cleaning tasks with photos, breaks, dispatch, help requests, geofence exceptions, material consumption and the Daily Employee Shift Checklist approval. Includes the technical architecture and development plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--br:#0B5D57;--br2:#0E7A72;--acc:#F2B544;--bg:light-dark(#EEF2F1,#0f1514);--card:light-dark(#fff,#18201f);--ink:light-dark(#14202B,#e7eeec);--mut:light-dark(#5d6b73,#9fb0ad);--line:light-dark(#dde3e1,#2a3533);--soft:light-dark(#f5f7f6,#111918);--ok:#1f9d6b;--a:#b97f00;--bad:#d14343;--b:#2f6fdb;--od:#714B67;--mapbg:light-dark(#eef1ef,#1b2422);--road:light-dark(#fff,#26302e);--bld:light-dark(#fff,#222c2a);--bldl:light-dark(#b9c4c1,#3a4744)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Noto Sans Arabic","Noto Sans Bengali",system-ui,sans-serif;overflow-x:clip}
+[lang=ar],[lang=ur],[dir=rtl]{font-family:"Noto Sans Arabic",Inter,sans-serif}[lang=bn]{font-family:"Noto Sans Bengali",Inter,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:12px}[hidden]{display:none!important}
+.k b,.k small,.sv b,.o-t td,.o-kv td,.shift b,.kv b,.tk-t,.hr span,.mt td,.hb b,.cols b{unicode-bidi:plaintext}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hd{background:var(--br);color:#fff}
+.hd-in{max-width:1680px;margin:auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.hd h1{font-size:22px;margin:0;line-height:1.1;letter-spacing:-.01em}.hd h1 small{display:block;font-size:13px;font-weight:500;opacity:.8;margin-top:3px}
+.hd .demo{background:var(--acc);color:#1b1300;font-weight:700;font-size:12px;border-radius:6px;padding:4px 9px}
+.hd .sp{flex:1}.tabs{display:flex;gap:4px;background:rgba(255,255,255,.12);padding:4px;border-radius:10px}
+.tabs button{border:0;background:none;color:#fff;padding:8px 14px;border-radius:7px;font-weight:600;min-height:40px}.tabs button.on{background:#fff;color:var(--br)}
+.disc{max-width:1680px;margin:auto;padding:0 20px 12px;font-size:13px;opacity:.85}
+</style>
+<header class="hd"><div class="hd-in"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#fff"/><path d="M11 10h9a10 10 0 0 1 0 20h-9z" fill="none" stroke="#0B5D57" stroke-width="3.5"/><circle cx="29" cy="11" r="3" fill="#F2B544"/></svg>
+<h1>DIOM Operations<small>Employee app + Odoo management console · interactive prototype</small></h1><span class="demo">ALL DATA IS DEMO DATA</span><span class="sp"></span>
+<div class="tabs"><button data-a="tabsel" data-v="proto" class="on">Prototype</button><button data-a="tabsel" data-v="arch">Architecture &amp; plan</button></div></div>
+<p class="disc">Nothing here is connected. GPS, face verification, push notifications and Odoo sync are simulated and labelled as such. DIOM colours are placeholders until the official brand palette is supplied.</p></header>
+
+<div id="proto">
+<style>
+.strip{max-width:1680px;margin:auto;padding:12px 20px 0}
+#journey{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px}
+.js{flex:0 0 auto;width:132px;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;text-align:start;display:grid;gap:2px;min-height:76px}
+.js i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:12px;font-weight:700}
+.js span{font-size:13px;font-weight:600;line-height:1.25}.js small{font-size:11px;color:var(--mut)}
+.js.ok{border-color:var(--ok)}.js.ok i{background:var(--ok);color:#fff}.js.nx{border:2px solid var(--br);box-shadow:0 4px 14px rgba(11,93,87,.18)}.js.nx i{background:var(--br);color:#fff}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;font-size:13px}
+.ctl b.lab{font-size:12px;color:var(--mut);font-weight:600;margin-inline-end:2px}
+.ctl button,.vw button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 11px;min-height:38px;font-weight:600;font-size:13px}
+.ctl button.on{background:var(--bad);color:#fff;border-color:var(--bad)}#c-off.on{background:var(--a);border-color:var(--a)}
+.clk{font:700 20px/1 Inter;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:8px}
+.vw{display:none;gap:4px;margin-inline-start:auto}.vw button.on{background:var(--br);color:#fff;border-color:var(--br)}
+</style>
+<div class="strip"><div id="journey" aria-label="Demo journey"></div>
+<div class="ctl"><b class="lab">Demo clock</b><span class="clk" id="clock">06:50</span><button data-a="clk" data-v="5">+5 min</button><button data-a="clk" data-v="15">+15 min</button><button data-a="clk" data-v="60">+1 h</button><button data-a="jump">Next task window</button>
+<b class="lab">Simulate</b><button id="c-out" data-a="out">Leave work zone</button><button id="c-off" data-a="offline">Phone offline</button><button id="c-tpl" data-a="tpl">Inspection: Cleaner</button>
+<b class="lab">Shortcuts</b><button data-a="auto">Auto-fill remaining tasks</button><button data-a="verall">Verify all submitted (as CX)</button><button data-a="reset">Reset demo</button>
+<span class="vw"><button data-a="view" data-v="phone">Phone</button><button data-a="view" data-v="console">Odoo</button></span></div></div>
+
+<style>
+.stage{max-width:1680px;margin:auto;padding:0 20px 28px;display:grid;grid-template-columns:420px minmax(0,1fr);gap:20px;align-items:start}
+.pcol{position:sticky;top:10px}
+.plang{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:10px}
+.plang button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 12px;font-size:13px;min-height:36px}.plang button.on{background:var(--br);color:#fff;border-color:var(--br)}
+.frame{width:390px;height:812px;margin:auto;border-radius:48px;background:#0d1110;padding:11px;box-shadow:0 24px 60px rgba(0,0,0,.25),inset 0 0 0 2px #333}
+.cap{text-align:center;font-size:12px;color:var(--mut);margin-top:8px}
+@media(max-width:1100px){.stage{grid-template-columns:minmax(0,1fr)}.vw{display:flex}.stage[data-view=phone] .ccol{display:none}.stage[data-view=console] .pcol{display:none}.stage[data-view=both] .ccol{display:none}.pcol{position:static}}
+@media(max-width:430px){.frame{width:100%;height:760px;border-radius:30px;padding:6px}}
+</style>
+<main class="stage" id="stage" data-view="both">
+<div class="pcol"><div class="plang" id="plang"></div><div class="frame">
+
+<style>
+#phone{--p:#0B5D57;--pi:#14202B;--pm:#5f6d74;--pl:#e3e8e6;--ps:#f4f6f5;height:100%;border-radius:38px;overflow:hidden;background:#fff;color:var(--pi);position:relative;display:flex;flex-direction:column;font-size:16px;color-scheme:light}
+#phone .i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#phone[dir=rtl] .i.fl,#phone[dir=rtl] [data-a=back] .i{transform:scaleX(-1)}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:10px 26px 4px;font-size:13px;height:34px;flex:none}.sb span{display:flex;gap:4px;align-items:center;color:var(--pm)}.sb .i{width:14px;height:14px}
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;display:flex;flex-direction:column}
+.scr>*{flex:none}.scr-b{flex:1}
+.pad{padding:22px 22px 28px;display:flex;flex-direction:column;gap:14px;flex:1}.pad2{padding:14px 18px 24px;display:flex;flex-direction:column;gap:12px}
+.ttl{font-size:28px;line-height:1.1;margin:6px 0 0}.mut{color:var(--pm);margin:0;font-size:14px}.hint{color:var(--pm);font-size:13px;margin:0;display:flex;gap:6px;align-items:flex-start}.hint .i{width:16px;height:16px;margin-top:2px}.c{text-align:center;justify-content:center}
+.err{color:var(--bad);font-size:14px;font-weight:600;min-height:0}.empty{color:var(--pm);text-align:center;padding:30px 0}
+.splash{flex:1;background:var(--p);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;position:relative}
+.sp-n{font-size:30px;font-weight:800;letter-spacing:-.02em}.sp-t{opacity:.8;font-size:14px}.sp-tap{position:absolute;bottom:60px;font-size:13px;opacity:.7}.demo-b{position:absolute;top:14px;inset-inline-end:16px;background:var(--acc);color:#1b1300;font-size:11px;font-weight:700;border-radius:5px;padding:2px 7px}
+.logo.sm{align-self:flex-start}
+.langs{display:grid;gap:10px}
+.lng{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:start;border:2px solid var(--pl);background:#fff;border-radius:14px;padding:12px 16px;min-height:62px;width:100%}
+.lng b{font-size:20px}.lng span{grid-row:2;color:var(--pm);font-size:13px}.lng .i{grid-row:1/3;grid-column:2;color:var(--p)}.lng.on{border-color:var(--p);background:#e9f4f2}.lng.sm{min-height:52px;padding:8px 14px}.lng.sm b{font-size:17px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--pl);background:#fff;border-radius:12px;padding:10px 16px;font-weight:600;min-height:48px}
+.btn.big{width:100%;min-height:56px;font-size:17px;border-radius:14px}.btn.pri{background:var(--p);color:#fff;border-color:var(--p)}.btn.bad{background:var(--bad);color:#fff;border-color:var(--bad)}.btn.wh{background:#fff;color:var(--pi)}
+.btn.sm{min-height:40px;padding:6px 12px;font-size:14px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.lnk{border:0;background:none;color:var(--p);font-weight:600;display:inline-flex;gap:6px;align-items:center;justify-content:center;min-height:44px}
+.fl{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--pm)}.inp{border:1.5px solid var(--pl);border-radius:12px;padding:12px 14px;font-size:16px;background:#fff;color:var(--pi);width:100%}
+.hdr{display:flex;gap:12px;align-items:center;padding:8px 18px 4px}.hdr small{display:block;color:var(--pm);font-size:13px}.hdr b{font-size:19px;display:block;line-height:1.2}
+.av{display:inline-grid;place-items:center;border-radius:50%;background:hsl(var(--h),40%,86%);color:hsl(var(--h),45%,28%);font-weight:700;flex:none}.av.ring{box-shadow:0 0 0 4px #fff,0 0 0 6px var(--p)}
+.hero{display:flex;align-items:center;gap:14px;width:100%;text-align:start;border:0;border-radius:18px;padding:16px;background:var(--p);color:#fff;min-height:84px}
+.hero b{display:block;font-size:18px;line-height:1.25}.hero small{display:block;opacity:.85;font-size:13px;margin-top:2px}.hero>span:nth-child(2){flex:1}
+.h-ic{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center}.h-ic .i{width:26px;height:26px}
+.hero.brk{background:#a26c00}.hero.dsp{background:#5b3ab8}.hero.done{background:#e7f4ee;color:var(--pi)}.hero.done .h-ic{background:var(--ok);color:#fff}
+.hero .chip{background:rgba(255,255,255,.2);color:#fff}
+.shift{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--ps);border-radius:14px;padding:12px}.shift small{display:block;color:var(--pm);font-size:12px}.shift b{font-size:17px}
+.bar{height:8px;background:var(--pl);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);border-radius:6px}
+.sh{font-size:15px;margin:6px 0 0;display:flex;gap:8px;align-items:baseline}.sh small{color:var(--pm);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grid.g2{grid-template-columns:repeat(2,1fr)}
+.qa{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;border:1.5px solid var(--pl);background:#fff;border-radius:14px;padding:12px 4px;min-height:84px;font-size:12px;font-weight:600;text-align:center;line-height:1.2}
+.qa .i{width:26px;height:26px;color:var(--p)}.qa.on{border-color:var(--p);background:#e9f4f2}.qa.em .i{color:var(--bad)}.qa.em.on{border-color:var(--bad);background:#fdeeee}.g2 .qa{min-height:92px;font-size:14px}
+.dot{position:absolute;top:8px;inset-inline-end:10px;width:10px;height:10px;border-radius:50%;background:var(--bad)}
+.sync{display:flex;gap:6px;align-items:center;justify-content:center;color:var(--pm);font-size:12px;margin:4px 0 0}.sync .i{width:16px;height:16px}
+.ban{display:flex;gap:8px;align-items:center;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;border:0;text-align:start;width:auto}
+.hdr+.ban,.ban+.ban{margin:6px 18px 0}.ban.bad{background:#fdeeee;color:#a32626}.ban.ok{background:#e7f4ee;color:#136444}.ban.info{background:#eaf1fc;color:#1d4d9e}.ban.warn{background:#fff4dc;color:#7a5400}.ban.dsp{background:#efe9fc;color:#4a2ea0;margin:6px 18px 0}
+.chip{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600;background:var(--ps);color:var(--pm);white-space:nowrap}
+.chip.ok{background:#e1f3ea;color:#136444}.chip.a{background:#fff1d4;color:#7a5400}.chip.bad{background:#fde6e6;color:#a32626}.chip.b{background:#e4edfc;color:#1d4d9e}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.top{display:flex;align-items:center;gap:6px;padding:4px 10px;min-height:52px;border-bottom:1px solid var(--pl);position:sticky;top:0;background:#fff;z-index:2}.top b{font-size:17px;line-height:1.2;padding-inline-start:8px}
+.ib{border:0;background:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--pl);background:#fff;padding:6px 6px 14px;flex:none}
+.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--pm);min-height:52px;position:relative}.nav button.on{color:var(--p)}
+.cnt{position:absolute;top:0;inset-inline-start:55%;background:var(--bad);color:#fff;font-style:normal;font-size:11px;border-radius:10px;padding:0 6px}
+.toast{position:absolute;top:44px;inset-inline:12px;background:#14202B;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:20;cursor:pointer;animation:tin .3s}
+@keyframes tin{from{transform:translateY(-16px);opacity:0}}
+.mod{position:absolute;inset:0;background:rgba(10,20,20,.5);display:flex;align-items:flex-end;z-index:30}.mod-c{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:20px 18px 26px;display:grid;gap:12px}.mod-c h3{margin:0;font-size:20px}.mod-b{display:flex;gap:8px}
+.errs{list-style:none;margin:0;padding:0;display:grid;gap:8px}.errs li{display:flex;gap:8px;align-items:flex-start;background:#fdeeee;color:#a32626;border-radius:10px;padding:10px;font-weight:600;font-size:15px}
+.idc{border-radius:20px;overflow:hidden;border:1px solid var(--pl);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.idc-h{background:var(--p);color:#fff;display:flex;gap:8px;align-items:center;padding:12px 16px}.idc-h span{margin-inline-start:auto;font-size:12px;opacity:.8}
+.idc-b{display:flex;flex-direction:column;align-items:center;padding:18px 16px;gap:2px}.idc-b h2{margin:12px 0 0;font-size:21px}.idc-b p{margin:0;color:var(--pm)}.idn{font-weight:700;color:var(--pi)!important;letter-spacing:.02em}
+.idc-b dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;width:100%;margin:14px 0 8px;font-size:14px}.idc-b dt{color:var(--pm)}.idc-b dd{margin:0;font-weight:600}
+.qr{padding:8px;border:1px solid var(--pl);border-radius:10px;line-height:0}.demo-n{text-align:center;font-size:12px;color:var(--pm)}
+.cam{width:220px;height:260px;margin:10px auto;border-radius:20px;background:linear-gradient(#24302e,#121a19);display:grid;place-items:center;position:relative;color:#9fd8cf}.cam .i{width:70px;height:70px;stroke-width:1.3}
+.oval{position:absolute;width:150px;height:190px;border-radius:50%;border:3px dashed #6fd0c2}.oval.scan{border-style:solid;border-color:var(--ok);animation:sc 1s linear infinite}@keyframes sc{50%{transform:scale(1.04)}}
+.big-t{font-size:18px;font-weight:600;margin:0}.simtag{font-size:12px;background:#fff4dc;color:#7a5400;border-radius:8px;padding:4px 8px;margin:0 auto}
+.ok-c{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;margin:0 auto}.ok-c .i{width:34px;height:34px}
+.gps{display:flex;gap:12px;align-items:center;text-align:start;border-radius:14px;padding:14px}.gps.ok{background:#e7f4ee}.gps.bad{background:#fdeeee}.gps small{display:block;color:var(--pm)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--pl);font-size:15px}.kv span{color:var(--pm);display:flex;gap:6px;align-items:center}.kv .i{width:16px;height:16px}
+.row-b{display:flex;gap:12px;align-items:center;border:1.5px solid var(--pl);border-radius:14px;background:#fff;padding:14px;min-height:60px;text-align:start;font-weight:600}.row-b span{flex:1}.okc{color:var(--ok)}
+.tk{display:flex;gap:12px;align-items:center;width:100%;text-align:start;border:1.5px solid var(--pl);background:#fff;border-radius:14px;padding:12px;min-height:72px}
+.tk-t{font-weight:700;font-size:16px;display:flex;flex-direction:column;min-width:48px}.tk-t small{color:var(--pm);font-weight:500;font-size:12px}.tk-b{flex:1}.tk-b b{display:block;font-size:15px;line-height:1.3}.tk-b small{color:var(--pm);font-size:12px;display:flex;gap:4px;align-items:center}.tk-b .i{width:14px;height:14px}
+.tk.cur{border-color:var(--p);box-shadow:0 0 0 3px #d4ebe7}.tk.lk{background:var(--ps);opacity:.75}
+.instr{margin:0;background:var(--ps);border-radius:12px;padding:12px;font-size:15px}
+.ck{display:flex;gap:12px;align-items:center;width:100%;text-align:start;border:1.5px solid var(--pl);background:#fff;border-radius:12px;padding:10px 12px;min-height:54px;font-size:15px}
+.ck .box{width:28px;height:28px;border-radius:8px;border:2px solid var(--pl);display:grid;place-items:center;flex:none}.ck.on .box{background:var(--ok);border-color:var(--ok);color:#fff}.ck .i{width:18px;height:18px}.ck:disabled{opacity:.75;cursor:default}
+.thumbs{display:flex;gap:8px}.th{width:96px;height:76px;border-radius:10px;background:var(--ps);border:1.5px dashed var(--pl);display:grid;place-items:center;position:relative;overflow:hidden;color:var(--pm)}.th img{width:100%;height:100%;object-fit:cover}.th span{position:absolute;bottom:0;inset-inline:0;background:rgba(0,0,0,.5);color:#fff;font-size:11px;text-align:center}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0}.tags span{background:var(--ps);border-radius:8px;padding:4px 10px;font-size:13px}
+.foot{position:sticky;bottom:0;background:#fff;padding:10px 18px 14px;border-top:1px solid var(--pl);z-index:2}
+.slot{display:flex;gap:12px;border:1.5px solid var(--pl);border-radius:14px;padding:10px}.slot-i{width:110px;height:90px;border-radius:10px;background:var(--ps);display:grid;place-items:center;overflow:hidden;color:var(--pm);flex:none}.slot-i img{width:100%;height:100%;object-fit:cover}
+.slot-r{display:flex;flex-direction:column;gap:6px;align-items:flex-start;flex:1}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px 18px 0;background:var(--ps);padding:4px;border-radius:12px}.seg button{border:0;background:none;border-radius:9px;min-height:42px;font-weight:600;font-size:14px}.seg button.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.ir{border-bottom:1px solid var(--pl);padding-bottom:10px;display:grid;gap:8px}.ir b{font-size:15px}
+.opt{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.opt button{border:1.5px solid var(--pl);background:#fff;border-radius:10px;min-height:44px;font-size:12px;font-weight:600;padding:4px 2px;line-height:1.15}
+.opt.col{grid-template-columns:1fr 1fr}.opt.col button{font-size:13px;min-height:46px}
+.opt .on.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.opt .on.bad{background:var(--bad);color:#fff;border-color:var(--bad)}.opt .on.a{background:#e0a100;color:#fff;border-color:#e0a100}.opt .on.b{background:var(--p);color:#fff;border-color:var(--p)}
+.card{border:1.5px solid var(--pl);border-radius:14px;padding:12px;display:grid;gap:10px}.card-h b{display:block}.card-h small{color:var(--pm);font-size:12px}.card p{margin:0;font-size:14px}
+.mt{width:100%;border-collapse:collapse;font-size:14px}.mt th{text-align:start;color:var(--pm);font-weight:600;font-size:12px;padding:4px 0}.mt td{padding:7px 0;border-top:1px solid var(--pl)}.mt td small{display:block;color:var(--pm);font-size:11px}.mt td:last-child,.mt th:last-child{text-align:end}
+.durs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.durs button{border:2px solid var(--pl);background:#fff;border-radius:14px;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;color:var(--pm)}.durs b{font-size:24px;color:var(--pi)}.durs .on{border-color:var(--p);background:#e9f4f2}
+.big-c{display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:18px;padding:24px;text-align:center}.big-c .i{width:40px;height:40px}.big-c b{font-size:20px}.big-c.brk{background:#fff4dc;color:#7a5400}.big-c.pend{background:#eaf1fc;color:#1d4d9e}
+.nt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:start;border:0;border-bottom:1px solid var(--pl);background:none;padding:12px 0}.nt b{display:block;font-size:15px;font-weight:600}.nt small{color:var(--pm)}.nt .i{color:var(--p);margin-top:2px}
+.dsp-s{flex:1;display:flex;flex-direction:column;background:#fff}.dsp-h{background:#5b3ab8;color:#fff;padding:18px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center}.dsp-h small{grid-column:2;opacity:.8}.dsp-t{margin:0;font-size:24px}
+.hr{display:flex;gap:10px;align-items:center;font-size:14px;border-bottom:1px solid var(--pl);padding:8px 0}.hr span{color:var(--pm);width:44px}.hr b{flex:1;font-weight:600}
+.pr-c{display:flex;gap:12px;align-items:center}.pr-c>div{flex:1}.pr-c small{display:block;color:var(--pm)}
+</style>
+<div id="phone"></div></div><p class="cap">Interactive employee app · demo employee Md. Rahim Uddin · RBC · Zone 2B</p></div>
+
+<div class="ccol">
+<style>
+#console{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:812px;display:flex;flex-direction:column}
+.o-top{background:var(--od);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px}.o-top b{font-size:16px}.o-mod{font-size:12px;opacity:.75}.o-sp{flex:1}
+.o-role{display:flex;gap:6px;align-items:center;font-size:12px}.o-role select{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:6px;max-width:260px}.o-role option{color:#000}
+.segm{display:inline-flex;gap:2px;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:2px}.segm button{border:0;background:none;border-radius:6px;padding:6px 10px;font-size:13px;font-weight:600;min-height:34px}.segm button.on{background:var(--br);color:#fff}
+.o-top .segm{background:rgba(255,255,255,.12);border-color:transparent}.o-top .segm button{color:#fff}.o-top .segm button.on{background:#fff;color:var(--od)}
+.o-body{display:grid;grid-template-columns:230px minmax(0,1fr);flex:1}
+.o-nav{background:var(--soft);border-inline-end:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:2px}
+.o-nav button{border:0;background:none;text-align:start;padding:9px 10px;border-radius:7px;font-size:13.5px;font-weight:500;display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:40px}
+.o-nav button.on{background:var(--card);color:var(--od);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}.o-nav i{font-style:normal;background:var(--bad);color:#fff;border-radius:10px;font-size:11px;padding:1px 7px}
+.o-main{padding:18px 20px 30px;overflow:auto;max-height:1100px;display:flex;flex-direction:column;gap:14px}
+.o-h h2{margin:0;font-size:24px;line-height:1.15;letter-spacing:-.01em}.o-h p{margin:4px 0 0;color:var(--mut);font-size:13.5px}
+.o-c{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card)}.o-c.p0{padding:0;overflow:hidden}.o-c h3{margin:0 0 10px;font-size:15px}
+.o-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}.map2{grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr)}
+.o-f{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}.o-f label{display:grid;gap:3px;font-size:12px;color:var(--mut);font-weight:600}.o-f label.w{flex:1;min-width:200px}.o-f.col{flex-direction:column}
+.o-f select,.o-f input,.o-f textarea,.o-act input,.o-act select{border:1px solid var(--line);border-radius:7px;padding:8px;font-size:14px;background:var(--card);color:var(--ink);min-height:40px}
+.ks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.k{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:2px;background:var(--card)}.k b{font-size:26px;line-height:1.1;letter-spacing:-.02em}.k span{font-size:12.5px;color:var(--mut);font-weight:600}.k small{font-size:11.5px;color:var(--mut)}
+.k.ok b{color:var(--ok)}.k.a b{color:var(--a)}.k.bad b{color:var(--bad)}
+.o-t{width:100%;border-collapse:collapse;font-size:13px}.o-t th{text-align:start;font-size:12px;color:var(--mut);font-weight:600;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.o-t td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.o-t tr.clk{cursor:pointer}.o-t tr.clk:hover,.o-t tr.sel{background:light-dark(#f6f0f5,#2a2128)}.o-t tr.me td:first-child{font-weight:700}.o-t.mut,.o-t tr.mut{color:var(--mut)}
+.o-kv{border-collapse:collapse;font-size:13.5px;width:100%}.o-kv th{text-align:start;color:var(--mut);font-weight:600;padding:6px 12px 6px 0;width:42%;vertical-align:top}.o-kv td{padding:6px 0;border-bottom:1px solid var(--line)}
+.tg{display:inline-block;border-radius:5px;padding:2px 8px;font-size:12px;font-weight:600;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.tg.ok{background:#e1f3ea;color:#136444;border-color:#bfe3d0}.tg.a{background:#fff1d4;color:#7a5400;border-color:#f1d9a3}.tg.bad{background:#fde6e6;color:#a32626;border-color:#f3c2c2}.tg.b{background:#e4edfc;color:#1d4d9e;border-color:#c5d6f5}.tg.big{font-size:15px;padding:5px 12px}
+.ob{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:8px 14px;font-weight:600;font-size:13.5px;min-height:40px}.ob.pri{background:var(--od);color:#fff;border-color:var(--od)}.ob.bad{background:var(--bad);color:#fff;border-color:var(--bad)}.ob.sm{padding:5px 10px;min-height:34px;font-size:12.5px}.ob:disabled{opacity:.4;cursor:not-allowed}
+.o-np{margin:0;font-size:12.5px;background:var(--soft);border-radius:6px;padding:6px 10px;color:var(--mut)}.o-dm{font-size:12px;color:var(--mut);margin:8px 0 0}.mut{color:var(--mut)}.bad{color:var(--bad)}.okt{color:var(--ok)}
+.o-warn,.o-flash{background:#fff4dc;color:#7a5400;border-radius:8px;padding:9px 12px;font-size:13.5px;font-weight:600}.o-flash{background:#e1f3ea;color:#136444}
+.ec{display:flex;gap:12px;align-items:center}.ec>div{flex:1}.ec small{display:block;color:var(--mut);font-size:12.5px}
+.o-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px;margin:12px 0}.o-dl dt{color:var(--mut)}.o-dl dd{margin:0;font-weight:500}
+.map{width:100%;height:auto;display:block}.map .mt{font:600 13px Inter,sans-serif;fill:var(--ink)}.map .ml{font:500 11px Inter,sans-serif;fill:var(--ink)}.pin{cursor:pointer}.pin.on circle:first-child{stroke:#111;stroke-width:3.5}
+.pulse{animation:pu 1.8s ease-out infinite;transform-origin:center;transform-box:fill-box}@keyframes pu{from{opacity:1;transform:scale(.6)}to{opacity:0;transform:scale(1.6)}}
+.lg{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:8px 0 0}.lg.pad{padding:0 14px 12px}.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:4px}
+.m-working{background:#1f9d6b}.m-break{background:#e0a100}.m-available{background:#2f6fdb}.m-off{background:#9aa3ad}.m-dispatch{background:#7a4ce0}
+.sv{display:grid;grid-template-columns:110px 1fr 52px;gap:10px;align-items:center;font-size:13px;margin:8px 0}.sv-b{position:relative;height:16px;border-radius:4px;overflow:hidden;background:var(--soft)}.sv-b i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--line)}.sv-b i.c{background:#86c9b0}.sv-b i.v{background:var(--br)}
+.lg i.v{background:var(--br);border-radius:2px}.lg i.c{background:#86c9b0;border-radius:2px}.lg i.s{background:var(--line);border-radius:2px}
+.hb{display:grid;grid-template-columns:minmax(0,170px) 1fr auto;gap:10px;align-items:center;font-size:13px;margin:6px 0}.hb div{height:12px;background:var(--soft);border-radius:4px;overflow:hidden}.hb i{display:block;height:100%;background:var(--br)}.hb i.bad{background:var(--bad)}
+.cols{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:170px;align-items:end}.cols div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11.5px}.cols i{width:100%;max-width:38px;background:#86c9b0;border-radius:4px 4px 0 0}.cols i.now{background:var(--br)}.cols span{color:var(--mut)}
+.o-req{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}.o-req.em{border-color:var(--bad);border-width:2px}.o-req p{margin:4px 0 0;font-size:13px}.q{font-style:italic}
+.o-act{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.o-rv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;border-bottom:1px solid var(--line);padding:12px 0}.o-rv p{margin:4px 0;font-size:13px}
+.o-ph{display:flex;gap:6px}.o-ph figure{margin:0;width:104px}.o-ph img{width:104px;height:78px;object-fit:cover;border-radius:6px;display:block}.o-ph figcaption{font-size:11px;color:var(--mut)}.o-ph .miss{height:78px;border:1px dashed var(--bad);border-radius:6px;display:grid;place-items:center;text-align:center}
+.o-th{width:56px;height:42px;object-fit:cover;border-radius:4px;margin:2px;vertical-align:middle}
+.sc-h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border-top:4px solid var(--od)}.sc-st{display:grid;justify-items:end;gap:4px}.sc-st small{color:var(--mut);font-size:11.5px}
+.sc-p{grid-column:1/-1;display:flex;gap:4px;align-items:center}.sc-p i{flex:1;height:8px;border-radius:4px;background:var(--line)}.sc-p i.ok{background:var(--ok)}.sc-p small{margin-inline-start:8px;color:var(--mut);font-size:12px;white-space:nowrap}
+.sc-l{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}.sc-l span{font-size:11.5px;border:1px solid var(--line);border-radius:5px;padding:2px 8px;color:var(--mut)}.sc-l span.on{background:var(--od);color:#fff;border-color:var(--od)}
+.acc{padding:0}.acc-h{width:100%;border:0;background:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 14px;text-align:start;min-height:52px}
+.acc-h .n{width:28px;height:28px;border-radius:50%;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700}.acc-h .n.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.acc-h small{color:var(--mut);font-size:12.5px;text-align:end}.acc-h .cv{font-size:20px;color:var(--mut);width:18px;text-align:center}.acc-b{padding:0 14px 14px}.acc.open{border-color:var(--od)}
+.fin{border:2px solid var(--od)}.fin .ob{margin:4px 6px 0 0}
+.pol{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.o-int{background:#fde6e6;color:#a32626;border-radius:8px;padding:10px;margin-bottom:10px;font-size:13.5px}
+@media(max-width:760px){.o-body{grid-template-columns:minmax(0,1fr)}.o-nav{flex-direction:row;overflow-x:auto;border-inline-end:0;border-bottom:1px solid var(--line)}.o-nav button{flex:none;white-space:nowrap}.map2{grid-template-columns:minmax(0,1fr)}.o-main{max-height:none}.o-rv{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="console"></div></div></main></div>
+
+<section id="arch" hidden>
+<style>
+#arch{max-width:1240px;margin:auto;padding:24px 20px 60px}
+#arch h2{font-size:34px;line-height:1.08;margin:6px 0 10px;letter-spacing:-.02em}#arch h3{font-size:21px;margin:34px 0 10px}#arch p,#arch li{max-width:78ch}
+.toc{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}.toc a{flex:none;color:var(--br);font-weight:600;font-size:14px;border:1px solid var(--line);border-radius:20px;padding:6px 12px;text-decoration:none;background:var(--card)}
+@media(min-width:900px){.toc{position:sticky;top:0;background:var(--bg);z-index:3}}
+.lede{font-size:17px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:16px 0}
+.flow div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.flow b{display:block;font-size:15px;margin-bottom:4px}.flow small{color:var(--mut);font-size:13px;display:block}
+.flow .hl{background:var(--br);color:#fff;border-color:var(--br)}.flow .hl small{color:#d5ece8}.flow .od{background:var(--od);color:#fff;border-color:var(--od)}.flow .od small{color:#ead9e6}
+.at{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}.at th{text-align:start;font-size:12.5px;color:var(--mut);padding:9px 10px;border-bottom:1px solid var(--line);background:var(--soft)}.at td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.at td:first-child{font-weight:600}
+.ms{display:grid;gap:8px}.ms div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}.ms b{color:var(--br)}
+.warnbox{background:light-dark(#fff4dc,#2c2412);border-radius:10px;padding:14px 16px}
+@media(max-width:600px){.at{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-weight:600}.ms div{grid-template-columns:minmax(0,1fr)}}
+</style>
+<h2>DIOM Operations: architecture and delivery plan</h2>
+<p class="lede">Odoo is the official record. A Flutter app is the employee interface. A secure backend sits between them, holds Odoo credentials, keeps the audit trail and absorbs offline sync. The prototype in the other tab shows every workflow below working against demo data.</p>
+<nav class="toc"><a href="#a-arch">Architecture</a><a href="#a-stack">Stack</a><a href="#a-perm">Permissions</a><a href="#a-models">Odoo models</a><a href="#a-api">API</a><a href="#a-sync">Sync &amp; offline</a><a href="#a-sec">Security</a><a href="#a-limits">Limitations</a><a href="#a-plan">Milestones</a><a href="#a-confirm">To confirm</a></nav>
+
+<h3 id="a-arch">How the pieces connect</h3>
+<div class="flow"><div class="hl"><b>Employee app (Flutter)</b><small>iOS + Android · 5 languages, RTL/LTR · encrypted offline queue · camera, GPS, liveness SDK</small></div>
+<div><b>API gateway + backend</b><small>Auth, role checks, validation rules, idempotency by transaction ID, geofence engine, notification fan-out</small></div>
+<div><b>Operational DB + object storage</b><small>PostgreSQL (events, audit, location pings) · photos in S3-compatible storage in a KSA region</small></div>
+<div class="od"><b>Odoo (source of truth)</b><small>Custom module <code>diom_operations</code> · hr, hr_attendance, stock, maintenance · integration user with limited rights</small></div>
+<div><b>Management console</b><small>Odoo views for CX, Labor Supervisors, Team Leaders · live map in Odoo (OWL component) or a companion web app</small></div></div>
+<p>Data flows one way into Odoo through the backend: the app never calls Odoo directly and never holds Odoo credentials. Location pings stay in the operational DB (high volume); Odoo receives exceptions, movement authorizations and the daily shift summary.</p>
+
+<h3 id="a-stack">Recommended technology</h3>
+<div class="scroll"><table class="at stack"><thead><tr><th>Layer</th><th>Recommendation</th><th>Why / alternative</th></tr></thead><tbody>
+<tr><td data-l="Layer">Mobile</td><td data-l="Choice">Flutter 3 (Dart), Riverpod or Bloc, Drift (SQLite + SQLCipher) for the offline queue, flutter_localizations + ARB files</td><td data-l="Why">One codebase, strong RTL support, good camera/location plugins. React Native is a fair alternative if the team is JavaScript-first.</td></tr>
+<tr><td data-l="Layer">Backend</td><td data-l="Choice">NestJS (TypeScript) or FastAPI (Python) as a modular monolith; Redis + BullMQ/Celery for the Odoo sync queue</td><td data-l="Why">FastAPI pairs naturally with Odoo’s Python ecosystem; NestJS if the web team is TypeScript.</td></tr>
+<tr><td data-l="Layer">Database</td><td data-l="Choice">PostgreSQL 16 with PostGIS for geofence polygons and location history</td><td data-l="Why">Spatial queries for “inside zone” checks; same engine as Odoo.</td></tr>
+<tr><td data-l="Layer">Images</td><td data-l="Choice">S3-compatible object storage hosted in Saudi Arabia; signed upload URLs; thumbnails generated server-side</td><td data-l="Why">Keeps Odoo’s filestore small; only links and thumbnails go to Odoo attachments.</td></tr>
+<tr><td data-l="Layer">Notifications</td><td data-l="Choice">Firebase Cloud Messaging (Android) + APNs (iOS) through the backend; templates translated per employee language</td><td data-l="Why">Standard; SMS fallback for emergency escalations.</td></tr>
+<tr><td data-l="Layer">Maps &amp; geofencing</td><td data-l="Choice">Google Maps Platform or Mapbox for the live map; OS geofencing APIs on device + server-side checks; QR checkpoints and BLE beacons indoors</td><td data-l="Why">GPS gives building-level accuracy only.</td></tr>
+<tr><td data-l="Layer">Face + liveness</td><td data-l="Choice">Third-party liveness SDK with on-device matching (vendor to be selected and assessed against PDPL)</td><td data-l="Why">Liveness cannot be built reliably in-house; vendor must support data residency.</td></tr>
+<tr><td data-l="Layer">Odoo integration</td><td data-l="Choice">Custom module + External API (JSON-RPC / XML-RPC) with an API key for a dedicated integration user</td><td data-l="Why">Custom models need Odoo.sh or on-premise; Odoo Online does not allow custom Python modules.</td></tr></tbody></table></div>
+
+<h3 id="a-perm">Role permissions</h3>
+<div class="scroll"><table class="at"><thead><tr><th>Action</th><th>Employee</th><th>CX</th><th>Labor Supervisor</th><th>Team Leader</th><th>Admin</th></tr></thead><tbody>
+<tr><td>Check in/out, execute own tasks, request break/help</td><td>✓</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Change own building, zone, schedule, attendance; approve own work; delete records</td><td>✕</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>View live map</td><td></td><td>All buildings</td><td>Own building</td><td>All</td><td></td></tr>
+<tr><td>Assign daily tasks / plans</td><td></td><td>✓</td><td></td><td>✓ plans</td><td></td></tr>
+<tr><td>Dispatch additional task, authorize movement</td><td></td><td>✓</td><td>✓</td><td></td><td></td></tr>
+<tr><td>Approve breaks and help requests</td><td></td><td>Fallback when no supervisor</td><td>✓ first</td><td>View</td><td></td></tr>
+<tr><td>Verify / reject tasks, final shift approval</td><td></td><td>✓</td><td>✓</td><td>View</td><td></td></tr>
+<tr><td>Material issuance</td><td></td><td>✓</td><td></td><td>View</td><td></td></tr>
+<tr><td>Modify schedule (with reason)</td><td></td><td>✓</td><td>✓</td><td>✓</td><td></td></tr>
+<tr><td>Users, buildings, integration, translations</td><td></td><td></td><td></td><td></td><td>✓</td></tr></tbody></table></div>
+<p>Switch “Acting as” in the console to see these rules: buttons a role cannot use are disabled, and the Labor Supervisor only sees RBC.</p>
+
+<h3 id="a-models">Odoo models and key fields</h3>
+<div class="scroll"><table class="at stack"><thead><tr><th>Model</th><th>Key fields</th></tr></thead><tbody>
+<tr><td data-l="Model">diom.building</td><td data-l="Fields">name, code, geofence (polygon/radius), floors, labor_supervisor_id, cx_ids, unlock_policy (submission|verification), exit_alert_minutes</td></tr>
+<tr><td data-l="Model">diom.zone</td><td data-l="Fields">building_id, floor, code, qr_checkpoint_ids, beacon_ids</td></tr>
+<tr><td data-l="Model">hr.employee (extended)</td><td data-l="Fields">diom_building_id, diom_zone_id, app_language (ar/en/bn/ur/fil), digital_id_qr, mobile_device_id, job (cleaner/barista)</td></tr>
+<tr><td data-l="Model">diom.schedule.template / .line</td><td data-l="Fields">building, floor, zone, shift, task_type, start, end, required_photos, checklist_ids, equipment_ids, product_ids, priority, approved_by</td></tr>
+<tr><td data-l="Model">diom.task</td><td data-l="Fields">template_line_id, employee_id, date, window_start/end, adjusted_minutes, state (scheduled/ready/in_progress/submitted/rejected/recleaning/verified), submitted_at, delay_minutes, delay_reason, verifier_id, reject_reason, rounds, photo_ids, checklist_result_ids, txn_id</td></tr>
+<tr><td data-l="Model">diom.break.request</td><td data-l="Fields">employee_id, duration, routed_to_id, state, decided_by, start, end, ended_at</td></tr>
+<tr><td data-l="Model">diom.dispatch</td><td data-l="Fields">employee_id, request_type, destination_zone_id, instructions, instructions_lang, priority, sent_by, accepted_at, declined_reason, completed_at, completion_photo, closed_by, movement_id</td></tr>
+<tr><td data-l="Model">diom.movement.authorization</td><td data-l="Fields">employee_id, authorized_by, origin_zone, destination, reason, start, expiry, extensions, returned_at, state</td></tr>
+<tr><td data-l="Model">diom.geofence.exception</td><td data-l="Fields">employee_id, building_id, left_at, returned_at, duration, state (open/justified/not_justified), reviewer_id, note — no payroll link by default</td></tr>
+<tr><td data-l="Model">diom.assistance.request</td><td data-l="Fields">employee_id, type, is_emergency, details, details_lang, routed_to, state, helper_id, start, end, outcome</td></tr>
+<tr><td data-l="Model">diom.inspection</td><td data-l="Fields">employee_id, moment (start/end), template (cleaner/barista), line_ids (item, status good/damaged/missing/not_clean), photo, notes, maintenance_request_ids</td></tr>
+<tr><td data-l="Model">diom.material.issue / .consumption</td><td data-l="Fields">stock.picking link, product, qty, uom, issued_by, receipt_confirmed_at · consumption: status (5), qty_consumed, qty_remaining, reason</td></tr>
+<tr><td data-l="Model">diom.shift.checklist</td><td data-l="Fields">One per employee per shift. 7 computed sections (identity, attendance &amp; break, geofence, photos &amp; inspections, receipt, consumption, approval), state (in_progress, pending_review, incomplete, returned, approved, exception_review), approver_id, approved_at, exception_reason. Approve blocked unless complete or exception recorded.</td></tr>
+<tr><td data-l="Model">diom.audit.log</td><td data-l="Fields">txn_id (unique), actor (real employee), role, action, model, res_id, server_time, device_time, channel, payload_hash</td></tr></tbody></table></div>
+
+<h3 id="a-api">Main API endpoints (backend)</h3>
+<div class="scroll"><table class="at"><thead><tr><th>Endpoint</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><code>POST /auth/login · /auth/refresh</code></td><td>Employee sign-in (SSO or OTP), device binding, short-lived tokens</td></tr>
+<tr><td><code>GET /me · PATCH /me/language</code></td><td>Profile, digital ID, building/zone (read-only), language preference</td></tr>
+<tr><td><code>POST /attendance/check-in · /check-out</code></td><td>Liveness result token + location; server stamps time</td></tr>
+<tr><td><code>POST /locations (batch)</code></td><td>Location pings during shift only; rejected outside shift</td></tr>
+<tr><td><code>GET /tasks/today · POST /tasks/{id}/start · /submit</code></td><td>Sequence and window rules enforced server-side; returns localized validation messages</td></tr>
+<tr><td><code>POST /uploads/sign</code></td><td>Signed URL for photo upload; returns photo_id to attach</td></tr>
+<tr><td><code>POST /inspections · /materials/{id}/confirm · /materials/consumption</code></td><td>Inspections (with auto maintenance tickets), receipt, consumption</td></tr>
+<tr><td><code>POST /breaks · /assistance · /dispatch/{id}/accept|decline|complete</code></td><td>Employee-side requests and dispatch responses</td></tr>
+<tr><td><code>Manager: /map/live · /dispatch · /approvals/* · /shifts/{id}/approve|return|exception · /schedule/{id}</code></td><td>Role-scoped manager actions, all with reason fields and audit</td></tr></tbody></table></div>
+<p>Every write carries a client-generated <code>txn_id</code> (UUID). The backend stores it with a unique constraint, so a retried or replayed submission returns the original result instead of creating a duplicate.</p>
+
+<h3 id="a-sync">Synchronization and offline</h3>
+<ul><li>The app writes every action to an encrypted local queue first, then sends. If the phone is offline, the action stays queued with its device time; the server stamps its own time on receipt and keeps both.</li>
+<li>Time-window and location rules are re-checked on the server. If a queued submission arrives after its window, it is accepted and flagged for review, never silently dropped.</li>
+<li>The backend pushes to Odoo through a job queue with retries and a dead-letter list visible to admins. Nothing an employee submits is lost if Odoo is down.</li>
+<li>Photos upload separately and in the background; the task record links to them once uploaded.</li></ul>
+<p>Try “Phone offline” in the prototype: actions are marked queued in the audit trail and the shift checklist warns that some records are not in Odoo yet.</p>
+
+<h3 id="a-sec">Security, privacy and audit</h3>
+<ul><li>Odoo credentials live only on the backend (secrets manager). The integration user has access only to DIOM models and the specific hr/stock/maintenance fields needed.</li>
+<li>Each record keeps the real employee and approver identity; the integration user is never shown as the actor.</li>
+<li>Biometrics: liveness and face matching run through the vendor SDK. Odoo stores only the result (pass/fail), a vendor reference and the time — no face images or templates by default. This needs a privacy assessment and employee consent under Saudi Arabia’s Personal Data Protection Law (PDPL) before launch.</li>
+<li>Location is collected only between check-in and check-out; the app stops tracking at check-out and the server rejects pings outside the shift. Retention period to be set by DIOM (for example 90 days for raw pings).</li>
+<li>Geofence exceptions are review items only. No automatic penalty or payroll deduction.</li>
+<li>TLS everywhere, encrypted storage on device and at rest, role-based access at API and Odoo record-rule level, append-only audit log.</li></ul>
+
+<h3 id="a-limits">Limitations and practical alternatives</h3>
+<div class="warnbox"><ul>
+<li><b>Indoor position:</b> GPS cannot reliably tell floors or rooms apart. Use QR checkpoints per zone (cheapest), Wi-Fi positioning, or BLE beacons where room-level accuracy matters.</li>
+<li><b>Background location on iOS and Android:</b> the OS can pause or throttle tracking (battery saver, permissions set to “while using”). The design handles gaps by asking for “Always” permission during shift, using OS geofence events, and flagging gaps as “no signal”, not as exits.</li>
+<li><b>Five-minute exit alert:</b> depends on the device reporting in. Accuracy is minutes, not seconds.</li>
+<li><b>Face liveness:</b> needs an external vendor and a privacy assessment; budget per verification.</li>
+<li><b>Odoo Online:</b> does not allow custom Python modules, so the checklist model would need Odoo.sh or on-premise, or a reduced design built from Studio fields.</li>
+<li><b>Translations:</b> all strings in this prototype are drafts and must be reviewed by native speakers familiar with cleaning operations.</li></ul></div>
+
+<h3 id="a-plan">Development milestones</h3>
+<div class="ms">
+<div><b>M0 · 2–3 wks</b><span>Discovery: confirm Odoo version and hosting, schedules per building, approval rules, PDPL assessment, liveness vendor shortlist, brand assets, translation reviewers.</span></div>
+<div><b>M1 · 4–5 wks</b><span>Foundation: backend skeleton, auth, roles, Odoo module with buildings/zones/employees, schedule templates, audit log, CI/CD, Flutter shell with 5 languages and RTL.</span></div>
+<div><b>M2 · 5–6 wks</b><span>Core shift: check-in/out with liveness, scheduled tasks with sequence and window rules, photos, inspections, materials receipt and consumption, offline queue.</span></div>
+<div><b>M3 · 4–5 wks</b><span>Supervision: breaks, assistance, live map, dispatch, movement authorizations, geofence exceptions, push notifications.</span></div>
+<div><b>M4 · 3–4 wks</b><span>Daily Shift Checklist in Odoo, verification and final approval, dashboard and reports, inventory stock moves.</span></div>
+<div><b>M5 · 3–4 wks</b><span>Pilot in one building (for example RBC), translation fixes, performance and security testing, store submission, rollout plan for other buildings.</span></div></div>
+<p>Estimates assume a team of roughly one product designer, two Flutter developers, two backend/Odoo developers and one QA. They are planning ranges, not a quote.</p>
+<p><b>External services and running costs to price:</b> Apple Developer Program (annual) and Google Play (one-time) accounts; Odoo.sh or on-premise hosting; cloud hosting in a KSA region; object storage; Google Maps or Mapbox usage; face liveness per verification; SMS for emergency fallback; BLE beacons and printed QR checkpoints per building; optional MDM for company phones.</p>
+
+<h3 id="a-confirm">Must be confirmed before production development</h3>
+<div class="scroll"><table class="at"><thead><tr><th>Item</th><th>Why it matters</th></tr></thead><tbody>
+<tr><td>Odoo version, edition and hosting (Online / Odoo.sh / on-premise)</td><td>Decides whether custom models are possible and how the API is reached</td></tr>
+<tr><td>External API access and an integration user</td><td>Needed for any sync; must be tested before build</td></tr>
+<tr><td>Inventory usage for CX stores</td><td>Material issuance as real stock moves vs simple records</td></tr>
+<tr><td>Approved cleaning schedules per building, floor, zone and shift</td><td>Tasks are generated from them</td></tr>
+<tr><td>Unlock policy per building, grace period, allowed break durations</td><td>Configurable rules in the prototype; need real values</td></tr>
+<tr><td>Company phones or personal phones (BYOD)</td><td>Affects device binding, MDM, background location permission</td></tr>
+<tr><td>Biometric consent process, retention periods, legal review under PDPL</td><td>Required before collecting face or location data</td></tr>
+<tr><td>Official DIOM brand colours, logo and fonts</td><td>The prototype uses placeholders</td></tr></tbody></table></div>
+</section>
+
+<script src="i18n.js"></script><script src="data.js"></script><script src="phone.js"></script><script src="odoo.js"></script><script src="app.js"></script>
+</body></html>
